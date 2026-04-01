@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAZAAR – Modern Retail</title>
+<link rel="icon" type="image/png" href="./icon1.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   TOKENS
+════════════════════════════════════════ */
+:root {
+  --bg:#0e0e0e; --surface:#181818; --surface2:#222; --border:#2a2a2a;
+  --accent:#f5c842; --accent2:#e8563a; --text:#f0ece4; --muted:#888;
+  --radius:14px; --nav-h:68px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ════════════════════════════════════════
+   NAV
+════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:var(--nav-h);
+  background:rgba(14,14,14,.95);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;gap:12px;
+}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;letter-spacing:-.5px;color:var(--accent);cursor:pointer;flex-shrink:0}
+.nav-links{display:flex;gap:2px;flex:1;justify-content:center}
+.nav-links button{
+  background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:8px;cursor:pointer;
+  transition:color .2s,background .2s;white-space:nowrap;
+}
+.nav-links button:hover,.nav-links button.active{color:var(--text);background:var(--surface)}
+.nav-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
+#cart-btn{
+  position:relative;background:var(--accent);color:#000;border:none;border-radius:10px;padding:8px 16px;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s;white-space:nowrap;
+}
+#cart-btn:hover{transform:translateY(-1px);opacity:.9}
+#cart-count{
+  position:absolute;top:-7px;right:-7px;background:var(--accent2);color:#fff;
+  width:20px;height:20px;border-radius:50%;font-size:.68rem;font-weight:700;
+  display:none;align-items:center;justify-content:center;
+}
+#nav-auth-btn{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 14px;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:border-color .2s;white-space:nowrap;
+}
+#nav-auth-btn:hover{border-color:var(--accent)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;flex-shrink:0}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-drawer{
+  display:none;position:fixed;top:var(--nav-h);left:0;right:0;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  z-index:190;padding:12px 16px 16px;flex-direction:column;gap:4px;
+  animation:slideDown .25s ease;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.mobile-drawer.open{display:flex}
+.mobile-drawer .m-nav-btn{
+  background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;
+  text-transform:uppercase;letter-spacing:.06em;padding:12px 14px;border-radius:10px;cursor:pointer;text-align:left;
+  transition:background .2s,color .2s;
+}
+.mobile-drawer .m-nav-btn:hover,.mobile-drawer .m-nav-btn.active{background:var(--surface2);color:var(--text)}
+.drawer-divider{height:1px;background:var(--border);margin:8px 0}
+.drawer-auth-row{display:flex;gap:8px;padding-top:4px}
+.drawer-auth-row button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+#drawer-auth-btn{background:var(--accent);color:#000;border-color:var(--accent)}
+#drawer-auth-btn:hover{opacity:.88}
+
+/* ════════════════════════════════════════
+   OVERLAY + AUTH MODAL
+════════════════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.auth-modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:36px 32px;width:100%;max-width:420px;position:relative;
+  animation:popIn .3s cubic-bezier(.36,1.4,.64,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-close{
+  position:absolute;top:14px;right:14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);
+  width:32px;height:32px;border-radius:8px;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .2s;
+}
+.modal-close:hover{color:var(--text)}
+.auth-modal h2{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;margin-bottom:6px}
+.auth-modal .sub{color:var(--muted);font-size:.87rem;margin-bottom:26px}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:26px}
+.auth-tab{
+  flex:1;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;
+  color:var(--muted);padding:9px;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.auth-tab.active{background:var(--accent);color:#000}
+.auth-form{display:flex;flex-direction:column;gap:14px;width:100%}
+.auth-form > div{width:100%;display:flex;flex-direction:column}
+.auth-form input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:.92rem;outline:none;transition:border-color .2s;
+}
+.auth-form input:focus{border-color:var(--accent)}
+.auth-form input::placeholder{color:var(--muted)}
+.auth-err{color:var(--accent2);font-size:.78rem;display:none;margin-top:5px}
+
+/* ── FIX: Auth submit button — no animation, stable state ── */
+.auth-submit-btn{
+  padding:13px;font-size:.93rem;width:100%;border-radius:10px;margin-top:4px;
+  background:var(--accent);color:#000;border:none;
+  font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;
+  transition:opacity .2s,transform .15s;
+  /* Explicitly prevent any animation inheritance */
+  animation:none !important;
+}
+.auth-submit-btn:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.auth-submit-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.auth-submit-btn.loading{opacity:.7;cursor:not-allowed}
+
+/* Inline loading text only — no spinning element on the button */
+.auth-loading-text{display:none;text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+
+/* ════════════════════════════════════════
+   PAGES
+════════════════════════════════════════ */
+.page{display:none;min-height:calc(100vh - var(--nav-h));padding-top:var(--nav-h)}
+.page.active{display:block}
+
+/* ════════════════════════════════════════
+   HOME
+════════════════════════════════════════ */
+.hero{
+  min-height:calc(100vh - var(--nav-h));display:grid;place-items:center;
+  text-align:center;padding:60px 24px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%,rgba(245,200,66,.13) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%,rgba(232,86,58,.08) 0%,transparent 50%),
+    var(--bg);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 39px,var(--border) 40px),
+             repeating-linear-gradient(90deg,transparent,transparent 39px,var(--border) 40px);
+  opacity:.2;
+}
+.hero-content{position:relative;z-index:1;max-width:680px;width:100%}
+.hero-tag{display:inline-block;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:20px;margin-bottom:22px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,8vw,5.5rem);font-weight:900;line-height:.95;margin-bottom:22px}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:clamp(.92rem,2.5vw,1.08rem);line-height:1.7;margin-bottom:36px;max-width:440px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#000;border:none;border-radius:12px;padding:13px 28px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn-primary:hover{transform:translateY(-2px);opacity:.9}
+.btn-outline{background:none;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 28px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;cursor:pointer;transition:border-color .2s,background .2s}
+.btn-outline:hover{border-color:var(--accent);background:rgba(245,200,66,.06)}
+.home-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;padding:48px 24px;max-width:1100px;margin:0 auto}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center;transition:border-color .2s,transform .2s}
+.feature-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+.feature-icon{font-size:2rem;margin-bottom:12px}
+.feature-card h3{font-family:'Playfair Display',serif;font-size:1.05rem;margin-bottom:6px}
+.feature-card p{color:var(--muted);font-size:.84rem;line-height:1.6}
+
+/* ════════════════════════════════════════
+   ABOUT
+════════════════════════════════════════ */
+.page-header{padding:48px 24px 28px;max-width:860px;margin:0 auto}
+.page-header .label{color:var(--accent);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+.page-header h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:900;line-height:1.1}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 24px 48px;max-width:860px;margin:0 auto}
+.about-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+.about-block h3{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:10px;color:var(--accent)}
+.about-block p{color:var(--muted);line-height:1.75;font-size:.88rem}
+.stat-row{display:flex;gap:20px;flex-wrap:wrap;padding:0 24px 48px;max-width:860px;margin:0 auto}
+.stat{text-align:center;flex:1;min-width:90px}
+.stat-num{font-family:'Playfair Display',serif;font-size:2.3rem;font-weight:900;color:var(--accent)}
+.stat-lbl{color:var(--muted);font-size:.8rem;margin-top:4px}
+
+/* ════════════════════════════════════════
+   PRODUCTS  (with image support)
+════════════════════════════════════════ */
+.products-top{padding:44px 24px 18px;max-width:1200px;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.products-top-left .label{color:var(--accent);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.products-top-left h2{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900}
+.search-wrap{position:relative;width:100%;max-width:360px}
+.search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 14px 11px 40px;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap::before{content:'🔍';position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:.8rem}
+.filter-bar{padding:0 24px 16px;max-width:1200px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+.filter-tab{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s}
+.filter-tab:hover,.filter-tab.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:0 24px 20px;max-width:1200px;margin:0 auto}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .2s,border-color .2s;cursor:pointer}
+.product-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+
+/* Product image area — shows real image OR emoji fallback */
+.product-img{
+  height:155px;display:flex;align-items:center;justify-content:center;
+  background:var(--surface2);overflow:hidden;position:relative;
+}
+.product-img img{width:100%;height:100%;object-fit:cover;display:block}
+.product-img .emoji-fallback{font-size:3.5rem}
+.product-img .img-skeleton{
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--surface2) 25%,var(--border) 50%,var(--surface2) 75%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.product-info{padding:15px}
+.product-cat{color:var(--accent);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:5px}
+.product-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:5px}
+.product-desc{color:var(--muted);font-size:.78rem;line-height:1.5;margin-bottom:12px}
+.product-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.product-price{font-size:1rem;font-weight:700;color:var(--accent)}
+.add-btn{background:var(--accent);color:#000;border:none;border-radius:8px;padding:7px 13px;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;transition:opacity .15s,transform .15s;flex-shrink:0}
+.add-btn:hover{opacity:.85;transform:scale(1.04)}
+.no-results{text-align:center;padding:60px;color:var(--muted);grid-column:1/-1}
+
+/* ── Pagination ── */
+.pagination{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:16px 24px 48px;max-width:1200px;margin:0 auto;
+}
+.pagination-btn{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  border-radius:9px;padding:9px 20px;font-family:'DM Sans',sans-serif;font-size:.84rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.pagination-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pagination-btn:disabled{opacity:.35;cursor:not-allowed}
+.pagination-info{color:var(--muted);font-size:.82rem}
+
+/* ════════════════════════════════════════
+   CART
+════════════════════════════════════════ */
+.cart-layout{max-width:840px;margin:0 auto;padding:44px 24px 60px}
+.cart-layout h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;margin-bottom:26px}
+.cart-empty{text-align:center;color:var(--muted);padding:60px 0}
+.cart-empty .emoji{font-size:3rem;margin-bottom:14px}
+.cart-item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cart-item-icon{font-size:1.8rem;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border-radius:10px;flex-shrink:0;overflow:hidden}
+.cart-item-icon img{width:100%;height:100%;object-fit:cover}
+.cart-item-info{flex:1;min-width:90px}
+.cart-item-name{font-weight:600;font-size:.92rem;margin-bottom:3px}
+.cart-item-price{color:var(--accent);font-size:.82rem;font-weight:600}
+.qty-controls{display:flex;align-items:center;gap:7px}
+.qty-btn{width:29px;height:29px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.qty-btn:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.qty-num{font-weight:700;min-width:20px;text-align:center;font-size:.92rem}
+.cart-item-total{font-weight:700;color:var(--accent);min-width:68px;text-align:right;font-size:.92rem}
+.remove-btn{background:none;border:1px solid var(--border);color:var(--accent2);border-radius:8px;padding:5px 10px;font-size:.76rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .15s;flex-shrink:0}
+.remove-btn:hover{background:rgba(232,86,58,.15)}
+.cart-summary{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:20px}
+.summary-row{display:flex;justify-content:space-between;margin-bottom:8px;color:var(--muted);font-size:.88rem}
+.summary-row.total{color:var(--text);font-size:1.05rem;font-weight:700;border-top:1px solid var(--border);padding-top:11px;margin-top:11px}
+.summary-row .amount{color:var(--accent)}
+
+/* ════════════════════════════════════════
+   ORDER
+════════════════════════════════════════ */
+.order-layout{max-width:620px;margin:0 auto;padding:44px 24px 60px}
+.order-layout h2{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;margin-bottom:6px}
+.order-layout .sub{color:var(--muted);font-size:.86rem;margin-bottom:26px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group select option{background:var(--surface)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.order-summary-mini{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:22px}
+.order-summary-mini h3{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:11px}
+.mini-item{display:flex;justify-content:space-between;font-size:.83rem;color:var(--muted);margin-bottom:5px}
+.mini-total{display:flex;justify-content:space-between;font-weight:700;font-size:.92rem;border-top:1px solid var(--border);padding-top:9px;margin-top:9px}
+.mini-total span:last-child{color:var(--accent)}
+.form-err{color:var(--accent2);font-size:.76rem;margin-top:4px;display:none}
+
+/* ════════════════════════════════════════
+   SUCCESS
+════════════════════════════════════════ */
+.success-layout{max-width:500px;margin:0 auto;padding:70px 24px;text-align:center}
+.success-icon{font-size:4.5rem;margin-bottom:22px;animation:pop .4s cubic-bezier(.36,1.4,.64,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success-layout h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;margin-bottom:12px}
+.success-layout p{color:var(--muted);line-height:1.7;margin-bottom:26px;font-size:.93rem}
+.order-id-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px;display:inline-block;margin-bottom:26px}
+.order-id-box span{color:var(--muted);font-size:.72rem;display:block;margin-bottom:4px}
+.order-id-box strong{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--accent);letter-spacing:2px}
+.success-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ════════════════════════════════════════
+   CONTACT
+════════════════════════════════════════ */
+.contact-layout{max-width:820px;margin:0 auto;padding:44px 24px 60px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
+.contact-info{display:flex;flex-direction:column;gap:14px}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.contact-card .icon{font-size:1.4rem;margin-bottom:7px}
+.contact-card h4{font-weight:700;margin-bottom:4px;font-size:.92rem}
+.contact-card p{color:var(--muted);font-size:.83rem;line-height:1.6}
+.contact-form-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.contact-form-box h3{font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:18px}
+
+/* ════════════════════════════════════════
+   PROFILE
+════════════════════════════════════════ */
+.profile-layout{max-width:660px;margin:0 auto;padding:44px 24px 60px}
+.profile-header{display:flex;align-items:center;gap:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:20px;flex-wrap:wrap}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;flex-shrink:0;color:#000;font-family:'Playfair Display',serif}
+.profile-name{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:900}
+.profile-email{color:var(--muted);font-size:.83rem}
+.profile-badge{display:inline-block;background:rgba(245,200,66,.15);color:var(--accent);border-radius:6px;padding:3px 10px;font-size:.68rem;font-weight:700;letter-spacing:.08em;margin-top:5px}
+.profile-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.profile-section h3{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:13px}
+.profile-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.profile-row:last-child{border-bottom:none}
+.profile-row-label{color:var(--muted);font-size:.83rem}
+.profile-row-val{font-size:.83rem;font-weight:500}
+.order-history-item{background:var(--surface2);border-radius:10px;padding:11px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
+.ord-id{font-weight:700;font-size:.83rem}
+.ord-meta{color:var(--muted);font-size:.73rem;margin-top:2px}
+.badge-pending{background:rgba(245,200,66,.15);color:var(--accent);border-radius:6px;padding:3px 10px;font-size:.68rem;font-weight:700}
+.badge-processing{background:rgba(245,200,66,.15);color:var(--accent);border-radius:6px;padding:3px 10px;font-size:.68rem;font-weight:700}
+.badge-shipped{background:rgba(59,139,212,.15);color:#5ab0f0;border-radius:6px;padding:3px 10px;font-size:.68rem;font-weight:700}
+.badge-delivered{background:rgba(76,218,128,.15);color:#4cda80;border-radius:6px;padding:3px 10px;font-size:.68rem;font-weight:700}
+
+/* Order tracking timeline */
+.track-timeline{display:flex;align-items:flex-start;margin:16px 0 8px;width:100%}
+.track-step{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
+.track-step-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:.65rem;flex-shrink:0;position:relative;z-index:1;transition:all .3s}
+.track-step.done .track-step-dot{background:var(--accent);border-color:var(--accent);color:#000}
+.track-step.active .track-step-dot{background:var(--accent2);border-color:var(--accent2);color:#fff;box-shadow:0 0 0 4px rgba(232,86,58,.2)}
+.track-step-label{font-size:.62rem;color:var(--muted);margin-top:5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.track-step.done .track-step-label,.track-step.active .track-step-label{color:var(--text)}
+.track-connector{flex:1;height:2px;background:var(--border);align-self:flex-start;margin-top:12px;flex-shrink:1;min-width:8px}
+.track-connector.done{background:var(--accent)}
+.logout-btn{width:100%;padding:13px;background:none;border:1px solid var(--accent2);color:var(--accent2);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:background .2s;margin-top:4px}
+.logout-btn:hover{background:rgba(232,86,58,.1)}
+.skeleton{background:linear-gradient(90deg,var(--surface2) 25%,var(--border) 50%,var(--surface2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px}
+
+/* ════════════════════════════════════════
+   FOOTER + TOAST + API BANNER
+════════════════════════════════════════ */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:26px 24px;text-align:center;color:var(--muted);font-size:.8rem}
+footer .logo-f{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--accent);font-weight:900;margin-bottom:5px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface);border:1px solid var(--accent);color:var(--text);border-radius:10px;padding:11px 20px;font-size:.86rem;font-weight:500;z-index:9999;transition:transform .3s cubic-bezier(.36,1.4,.64,1),opacity .3s;opacity:0;white-space:nowrap;max-width:92vw;text-align:center;overflow:hidden;text-overflow:ellipsis}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#api-banner{position:fixed;top:var(--nav-h);left:0;right:0;z-index:180;background:rgba(232,86,58,.12);border-bottom:1px solid rgba(232,86,58,.3);color:var(--accent2);font-size:.78rem;text-align:center;padding:7px;display:none}
+#api-banner.show{display:block}
+
+/* ════════════════════════════════════════
+   SCROLLBAR
+════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media(max-width:768px){
+  .nav-links{display:none}
+  #nav-auth-btn{display:none}
+  .hamburger{display:flex}
+  #cart-btn{padding:7px 11px;font-size:.78rem}
+  .products-top{flex-direction:column;gap:12px}
+  .search-wrap{max-width:100%}
+  .form-row{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .cart-item-total{min-width:unset}
+}
+@media(max-width:480px){
+  nav{padding:0 14px;gap:8px}
+  .nav-logo{font-size:1.3rem}
+  .hero{padding:44px 16px}
+  .hero h1{font-size:2.1rem;line-height:1}
+  .hero-btns{flex-direction:column;align-items:center}
+  .hero-btns .btn-primary,.hero-btns .btn-outline{width:100%;max-width:280px}
+  .home-features{padding:32px 16px;gap:12px;grid-template-columns:1fr 1fr}
+  .products-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;padding:0 16px 20px}
+  .product-img{height:130px;font-size:3rem}
+  .product-info{padding:12px}
+  .cart-layout,.order-layout,.profile-layout,.contact-layout{padding:32px 16px 48px}
+  .auth-modal{padding:24px 18px;border-radius:16px}
+  .success-btns{flex-direction:column}
+  .success-btns button{width:100%}
+  .filter-bar{padding:0 16px 14px}
+  .products-top{padding:36px 16px 14px}
+}
+@media(min-width:1200px){
+  .products-grid{grid-template-columns:repeat(4,1fr)}
+  .home-features{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- API STATUS BANNER -->
+<div id="api-banner">⚠️ Cannot reach backend server. Running in offline mode — data won't be saved.</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goPage('home')">BAZAAR</div>
+  <div class="nav-links">
+    <button onclick="goPage('home')" id="nav-home" class="active">Home</button>
+    <button onclick="goPage('about')" id="nav-about">About</button>
+    <button onclick="goPage('products')" id="nav-products">Products</button>
+    <button onclick="goPage('contact')" id="nav-contact">Contact</button>
+    <button onclick="goPage('profile')" id="nav-profile">Profile</button>
+  </div>
+  <div class="nav-right">
+    <button id="nav-auth-btn" onclick="openAuth()">Login</button>
+    <button id="cart-btn" onclick="goPage('cart')">🛒 Cart <span id="cart-count">0</span></button>
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- MOBILE DRAWER -->
+<div class="mobile-drawer" id="mobile-drawer">
+  <button class="m-nav-btn" onclick="goPage('home');closeDrawer()">Home</button>
+  <button class="m-nav-btn" onclick="goPage('about');closeDrawer()">About</button>
+  <button class="m-nav-btn" onclick="goPage('products');closeDrawer()">Products</button>
+  <button class="m-nav-btn" onclick="goPage('contact');closeDrawer()">Contact</button>
+  <button class="m-nav-btn" onclick="goPage('profile');closeDrawer()">Profile</button>
+  <div class="drawer-divider"></div>
+  <div class="drawer-auth-row">
+    <button id="drawer-auth-btn" onclick="openAuth();closeDrawer()">Login / Register</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="auth-overlay" onclick="closeAuthIfOutside(event)">
+  <div class="auth-modal">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <h2 id="auth-title">Welcome Back</h2>
+    <p class="sub" id="auth-sub">Sign in to your BAZAAR account</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login" class="auth-form">
+      <div>
+        <input type="email" id="l-email" placeholder="Email address">
+        <div class="auth-err" id="l-err-email">Enter a valid email.</div>
+      </div>
+      <div>
+        <input type="password" id="l-password" placeholder="Password">
+        <div class="auth-err" id="l-err-pass">Enter your password.</div>
+      </div>
+      <div class="auth-err" id="l-err-creds" style="margin-top:0">Invalid email or password.</div>
+      <!-- FIX: stable button, no spinner element -->
+      <button class="auth-submit-btn" id="login-btn" onclick="doLogin()">Sign In →</button>
+      <div class="auth-loading-text" id="login-loading">Signing in…</div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register" class="auth-form" style="display:none">
+      <div>
+        <input type="text" id="r-name" placeholder="Full name">
+        <div class="auth-err" id="r-err-name">Enter your name.</div>
+      </div>
+      <div>
+        <input type="email" id="r-email" placeholder="Email address">
+        <div class="auth-err" id="r-err-email">Enter a valid email.</div>
+      </div>
+      <div>
+        <input type="password" id="r-password" placeholder="Password (min 6 chars)">
+        <div class="auth-err" id="r-err-pass">Password must be at least 6 characters.</div>
+      </div>
+      <div>
+        <input type="password" id="r-confirm" placeholder="Confirm password">
+        <div class="auth-err" id="r-err-confirm">Passwords do not match.</div>
+      </div>
+      <!-- FIX: stable button, no spinner element -->
+      <button class="auth-submit-btn" id="register-btn" onclick="doRegister()">Create Account →</button>
+      <div class="auth-loading-text" id="register-loading">Creating account…</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-tag">✦ New Season Arrivals</div>
+      <h1>Shop <span>Smart,</span><br>Live Bold.</h1>
+      <p>Curated fashion, footwear & accessories — delivered fast, priced right, styled for you.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="goPage('products')">Shop Now →</button>
+        <button class="btn-outline" onclick="goPage('about')">Our Story</button>
+      </div>
+    </div>
+  </div>
+  <div class="home-features">
+    <div class="feature-card"><div class="feature-icon">🚚</div><h3>Free Delivery</h3><p>Free shipping on orders above ₹999.</p></div>
+    <div class="feature-card"><div class="feature-icon">↩️</div><h3>Easy Returns</h3><p>15-day hassle-free returns, no questions.</p></div>
+    <div class="feature-card"><div class="feature-icon">🔒</div><h3>Secure Payments</h3><p>UPI, cards, net banking — 256-bit encrypted.</p></div>
+    <div class="feature-card"><div class="feature-icon">🌟</div><h3>Premium Quality</h3><p>Every product quality-checked before dispatch.</p></div>
+  </div>
+  <footer><div class="logo-f">BAZAAR</div><p>© 2025 Bazaar Retail. All rights reserved.</p></footer>
+</div>
+
+<!-- ══ PAGE: ABOUT ══ -->
+<div class="page" id="page-about">
+  <div class="page-header">
+    <div class="label">Our Story</div>
+    <h2>Built for those who refuse<br>to compromise.</h2>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num">50K+</div><div class="stat-lbl">Happy Customers</div></div>
+    <div class="stat"><div class="stat-num">200+</div><div class="stat-lbl">Products</div></div>
+    <div class="stat"><div class="stat-num">12</div><div class="stat-lbl">Cities Covered</div></div>
+    <div class="stat"><div class="stat-num">4.8★</div><div class="stat-lbl">Avg Rating</div></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-block"><h3>Our Mission</h3><p>BAZAAR was born from a simple idea — great style shouldn't cost a fortune. We curate pieces that look expensive, feel luxurious, and are priced for real people.</p></div>
+    <div class="about-block"><h3>Our Vision</h3><p>We envision a world where everyone has access to thoughtfully designed fashion. Our goal is to become India's most-loved online retail destination.</p></div>
+    <div class="about-block"><h3>Sustainability</h3><p>We partner only with manufacturers who follow ethical production standards. Packaging is 100% recyclable and we're on a path to carbon-neutral delivery.</p></div>
+    <div class="about-block"><h3>Community</h3><p>From styling tips to trend reports, we're more than a store. Join 50,000+ shoppers who've made BAZAAR part of their daily lives.</p></div>
+  </div>
+  <footer><div class="logo-f">BAZAAR</div><p>© 2025 Bazaar Retail.</p></footer>
+</div>
+
+<!-- ══ PAGE: PRODUCTS ══ -->
+<div class="page" id="page-products">
+  <div class="products-top">
+    <div class="products-top-left">
+      <div class="label">Catalogue</div>
+      <h2>All Products</h2>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="Search products…" oninput="onSearchInput()">
+    </div>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-tab" onclick="setFilter('clothing',this)">Clothing</button>
+    <button class="filter-tab" onclick="setFilter('footwear',this)">Footwear</button>
+    <button class="filter-tab" onclick="setFilter('accessories',this)">Accessories</button>
+    <button class="filter-tab" onclick="setFilter('bags',this)">Bags</button>
+  </div>
+  <div class="products-grid" id="products-grid"></div>
+  <div class="pagination" id="pagination" style="display:none">
+    <button class="pagination-btn" id="prev-btn" onclick="changePage(-1)" disabled>← Prev</button>
+    <span class="pagination-info" id="pagination-info">Page 1 of 1</span>
+    <button class="pagination-btn" id="next-btn" onclick="changePage(1)">Next →</button>
+  </div>
+  <footer><div class="logo-f">BAZAAR</div><p>© 2025 Bazaar Retail.</p></footer>
+</div>
+
+<!-- ══ PAGE: CART ══ -->
+<div class="page" id="page-cart">
+  <div class="cart-layout">
+    <h2>Your Cart 🛒</h2>
+    <div id="cart-body"></div>
+  </div>
+  <footer><div class="logo-f">BAZAAR</div><p>© 2025 Bazaar Retail.</p></footer>
+</div>
+
+<!-- ══ PAGE: ORDER ══ -->
+<div class="page" id="page-order">
+  <div class="order-layout">
+    <h2>Delivery Address</h2>
+    <p class="sub">Fill in your details to complete the order.</p>
+    <div class="order-summary-mini" id="order-mini-summary"></div>
+    <div class="form-group"><label>Full Name *</label><input type="text" id="o-name" placeholder="Rahul Sharma"><div class="form-err" id="err-name">Please enter your name.</div></div>
+    <div class="form-group"><label>Phone Number *</label><input type="tel" id="o-phone" placeholder="9876543210" maxlength="10"><div class="form-err" id="err-phone">Enter a valid 10-digit number.</div></div>
+    <div class="form-group"><label>Email Address *</label><input type="email" id="o-email" placeholder="rahul@example.com"><div class="form-err" id="err-email">Enter a valid email.</div></div>
+    <div class="form-group"><label>Address Line 1 *</label><input type="text" id="o-addr1" placeholder="Flat / House No., Building, Street"><div class="form-err" id="err-addr1">Please enter your address.</div></div>
+    <div class="form-group"><label>Address Line 2</label><input type="text" id="o-addr2" placeholder="Area, Colony, Locality (optional)"></div>
+    <div class="form-row">
+      <div class="form-group"><label>City *</label><input type="text" id="o-city" placeholder="Pune"><div class="form-err" id="err-city">Please enter your city.</div></div>
+      <div class="form-group"><label>State *</label>
+        <select id="o-state">
+          <option value="">Select State</option>
+          <option>Maharashtra</option><option>Karnataka</option><option>Delhi</option>
+          <option>Tamil Nadu</option><option>Telangana</option><option>Gujarat</option>
+          <option>Rajasthan</option><option>Uttar Pradesh</option><option>West Bengal</option>
+          <option>Kerala</option><option>Punjab</option><option>Haryana</option>
+          <option>Madhya Pradesh</option><option>Bihar</option><option>Other</option>
+        </select>
+        <div class="form-err" id="err-state">Please select your state.</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>PIN Code *</label><input type="text" id="o-pin" placeholder="411001" maxlength="6"><div class="form-err" id="err-pin">Enter a valid 6-digit PIN code.</div></div>
+      <div class="form-group"><label>Payment Method</label>
+        <select id="o-payment">
+          <option value="cod">Cash on Delivery</option>
+          <option value="upi">UPI</option>
+          <option value="card">Credit / Debit Card</option>
+          <option value="nb">Net Banking</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" id="place-order-btn" style="width:100%;padding:14px;font-size:.93rem;margin-top:8px" onclick="placeOrder()">Place Order →</button>
+  </div>
+  <footer><div class="logo-f">BAZAAR</div><p>© 2025 Bazaar Retail.</p></footer>
+</div>
+
+<!-- ══ PAGE: SUCCESS ══ -->
+<div class="page" id="page-success">
+  <div class="success-layout">
+    <div class="success-icon">🎉</div>
+    <h2>Order Placed!</h2>
+    <p>Thank you for shopping with BAZAAR. Your order is confirmed and will be delivered within 3–5 business days.</p>
+    <div class="order-id-box"><span>Order ID</span><strong id="success-oid">—</strong></div>
+    <div class="success-btns">
+      <button class="btn-primary" onclick="goPage('home')">← Back to Home</button>
+      <button class="btn-outline" onclick="goPage('products')">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: CONTACT ══ -->
+<div class="page" id="page-contact">
+  <div class="contact-layout">
+    <div style="color:var(--accent);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:10px">Get In Touch</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,2.5rem);font-weight:900">We'd love<br>to hear from you.</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-card"><div class="icon">📍</div><h4>Our Store</h4><p>12, MG Road, Camp<br>Pune, Maharashtra 411001</p></div>
+        <div class="contact-card"><div class="icon">📞</div><h4>Phone</h4><p>+91 98765 43210<br>Mon–Sat, 10am–7pm</p></div>
+        <div class="contact-card"><div class="icon">✉️</div><h4>Email</h4><p>support@bazaar.in<br>Reply within 24 hrs</p></div>
+      </div>
+      <div class="contact-form-box">
+        <h3>Send a Message</h3>
+        <div class="form-group"><label>Name</label><input type="text" placeholder="Your name"></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com"></div>
+        <div class="form-group"><label>Message</label><textarea rows="4" placeholder="How can we help?" style="resize:vertical"></textarea></div>
+        <button class="btn-primary" style="width:100%" onclick="showToast('Message sent! We\'ll get back soon. 📬')">Send Message</button>
+      </div>
+    </div>
+  </div>
+  <footer><div class="logo-f">BAZAAR</div><p>© 2025 Bazaar Retail.</p></footer>
+</div>
+
+<!-- ══ PAGE: PROFILE ══ -->
+<div class="page" id="page-profile">
+  <div class="profile-layout">
+    <div class="profile-header">
+      <div class="avatar" id="profile-avatar">👤</div>
+      <div>
+        <div class="profile-name" id="profile-display-name">—</div>
+        <div class="profile-email" id="profile-display-email">—</div>
+        <div class="profile-badge">GOLD MEMBER</div>
+      </div>
+    </div>
+    <div class="profile-section">
+      <h3>Account Details</h3>
+      <div class="profile-row"><span class="profile-row-label">Member Since</span><span class="profile-row-val" id="profile-since">—</span></div>
+      <div class="profile-row"><span class="profile-row-label">Email</span><span class="profile-row-val" id="profile-email-row">—</span></div>
+      <div class="profile-row"><span class="profile-row-label">Total Orders</span><span class="profile-row-val" id="profile-order-count">0</span></div>
+    </div>
+    <div class="profile-section">
+      <h3>Order History</h3>
+      <div id="profile-orders"><div style="color:var(--muted);font-size:.86rem">No orders yet.</div></div>
+    </div>
+    <div class="profile-section">
+      <h3>Saved Address</h3>
+      <div id="profile-address" style="color:var(--muted);font-size:.86rem;line-height:1.6">No address saved yet.</div>
+    </div>
+    <br>
+    <button class="logout-btn" onclick="doLogout()">Sign Out of BAZAAR</button>
+  </div>
+  <footer><div class="logo-f">BAZAAR</div><p>© 2025 Bazaar Retail.</p></footer>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   CONFIG
+════════════════════════════════════════ */
+const API_BASE = 'http://localhost:5000/api';
+let apiOnline = true;
+
+/* Local fallback product data (used only when backend is offline) */
+const FALLBACK_PRODUCTS = [
+  {id:1,name:'Classic White Tee',cat:'clothing',price:499,emoji:'👕',desc:'Premium 100% cotton, relaxed fit.'},
+  {id:2,name:'Slim Chino Pants',cat:'clothing',price:1299,emoji:'👖',desc:'Stretch chino, 4 colours available.'},
+  {id:3,name:'Floral Kurta',cat:'clothing',price:899,emoji:'👘',desc:'Festive print, breathable fabric.'},
+  {id:4,name:'Denim Jacket',cat:'clothing',price:1999,emoji:'🧥',desc:'Classic blue denim, button-front.'},
+  {id:5,name:'Running Shoes',cat:'footwear',price:2499,emoji:'👟',desc:'Lightweight mesh, cushioned sole.'},
+  {id:6,name:'Leather Loafers',cat:'footwear',price:1799,emoji:'👞',desc:'Genuine leather, slip-on comfort.'},
+  {id:7,name:'Canvas Sneakers',cat:'footwear',price:999,emoji:'👟',desc:'Everyday casual, vulcanised sole.'},
+  {id:8,name:'Kolhapuri Sandals',cat:'footwear',price:749,emoji:'🩴',desc:'Handcrafted leather, traditional art.'},
+  {id:9,name:'Aviator Sunglasses',cat:'accessories',price:699,emoji:'🕶️',desc:'UV400 protection, metal frame.'},
+  {id:10,name:'Leather Belt',cat:'accessories',price:549,emoji:'🎗️',desc:'Full-grain leather, pin-buckle.'},
+  {id:11,name:'Wrist Watch',cat:'accessories',price:3499,emoji:'⌚',desc:'Minimalist dial, Japanese movement.'},
+  {id:12,name:'Woollen Scarf',cat:'accessories',price:449,emoji:'🧣',desc:'Soft merino wool, winter essential.'},
+  {id:13,name:'Leather Tote',cat:'bags',price:1599,emoji:'👜',desc:'Spacious, vegan leather, zip closure.'},
+  {id:14,name:'Backpack Pro',cat:'bags',price:2199,emoji:'🎒',desc:'Laptop compartment, 30L capacity.'},
+  {id:15,name:'Sling Bag',cat:'bags',price:899,emoji:'👝',desc:'Compact, crossbody, magnetic snap.'},
+  {id:16,name:'Clutch Wallet',cat:'bags',price:499,emoji:'👛',desc:'Slim RFID-blocking card holder.'},
+];
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let cart = [], orders = [], currentUser = null;
+let activeFilter = 'all', currentPage = 1, totalPages = 1;
+const PAGE_LIMIT = 8;
+let searchTimeout = null;
+
+/* ════════════════════════════════════════
+   API HELPERS
+════════════════════════════════════════ */
+const apiHeaders = () => ({
+  'Content-Type': 'application/json',
+  ...(localStorage.getItem('bzr_token') ? { Authorization: `Bearer ${localStorage.getItem('bzr_token')}` } : {})
+});
+
+async function apiFetch(path, opts = {}) {
+  try {
+    const res  = await fetch(API_BASE + path, { headers: apiHeaders(), ...opts });
+    const data = await res.json();
+    if (!apiOnline) { apiOnline = true; document.getElementById('api-banner').classList.remove('show'); }
+    if (!res.ok) throw data;
+    return { ok: true, data };
+  } catch (err) {
+    if (err instanceof TypeError) {
+      if (apiOnline) { apiOnline = false; document.getElementById('api-banner').classList.add('show'); }
+    }
+    return { ok: false, error: err.message || 'Something went wrong' };
+  }
+}
+
+const api = {
+  register  : (body) => apiFetch('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+  login     : (body) => apiFetch('/auth/login',    { method: 'POST', body: JSON.stringify(body) }),
+  getCart   : ()     => apiFetch('/cart'),
+  syncCart  : (items)=> apiFetch('/cart', { method: 'PUT',    body: JSON.stringify({ items }) }),
+  clearCart : ()     => apiFetch('/cart', { method: 'DELETE' }),
+  placeOrder: (body) => apiFetch('/orders', { method: 'POST', body: JSON.stringify(body) }),
+  getOrders : ()     => apiFetch('/orders'),
+  getProfile: ()     => apiFetch('/profile/me'),
+  saveAddress:(addr) => apiFetch('/profile/address', { method: 'PUT', body: JSON.stringify({ address: addr }) }),
+};
+
+/* Helper: build image URL for a product */
+function productImageUrl(product) {
+  if (product.imageName) return `${API_BASE}/products/image/${product.imageName}`;
+  return null;
+}
+
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+function goPage(page) {
+  if (page === 'profile' && !currentUser) { openAuth(); return; }
+  if (page === 'order'   && !currentUser) { showToast('Please login to checkout 🔐'); openAuth(); return; }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const nb = document.getElementById('nav-' + page);
+  if (nb) nb.classList.add('active');
+  window.scrollTo(0, 0);
+  if (page === 'products') { currentPage = 1; fetchAndRenderProducts(); }
+  if (page === 'cart')     renderCart();
+  if (page === 'order')    renderOrderSummary();
+  if (page === 'profile')  renderProfile();
+}
+
+/* ════════════════════════════════════════
+   HAMBURGER
+════════════════════════════════════════ */
+function toggleDrawer() {
+  const d = document.getElementById('mobile-drawer'), h = document.getElementById('hamburger');
+  const open = d.classList.toggle('open'); h.classList.toggle('open', open);
+}
+function closeDrawer() {
+  document.getElementById('mobile-drawer').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  const d = document.getElementById('mobile-drawer'), h = document.getElementById('hamburger');
+  if (d.classList.contains('open') && !d.contains(e.target) && !h.contains(e.target)) closeDrawer();
+});
+
+/* ════════════════════════════════════════
+   AUTH MODAL
+════════════════════════════════════════ */
+function openAuth()  { document.getElementById('auth-overlay').classList.add('open'); switchTab('login'); }
+function closeAuth() { document.getElementById('auth-overlay').classList.remove('open'); }
+function closeAuthIfOutside(e) { if (e.target === document.getElementById('auth-overlay')) closeAuth(); }
+
+function switchTab(tab) {
+  document.getElementById('form-login').style.display    = tab === 'login'    ? 'flex' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'flex' : 'none';
+  document.getElementById('tab-login').classList.toggle('active',    tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('auth-title').textContent = tab === 'login' ? 'Welcome Back' : 'Create Account';
+  document.getElementById('auth-sub').textContent   = tab === 'login' ? 'Sign in to your BAZAAR account' : 'Join thousands of happy shoppers';
+  ['l-err-email','l-err-pass','l-err-creds','r-err-name','r-err-email','r-err-pass','r-err-confirm']
+    .forEach(id => { document.getElementById(id).style.display = 'none'; });
+}
+
+function showAuthErr(id, show) { document.getElementById(id).style.display = show ? 'block' : 'none'; }
+
+/* ── FIX: no spinning animation — just disable button & show text below ── */
+function setAuthLoading(type, loading) {
+  const btn     = document.getElementById(type === 'login' ? 'login-btn'       : 'register-btn');
+  const loadTxt = document.getElementById(type === 'login' ? 'login-loading'   : 'register-loading');
+  btn.disabled            = loading;
+  btn.classList.toggle('loading', loading);
+  loadTxt.style.display   = loading ? 'block' : 'none';
+  if (loading) {
+    btn.textContent = type === 'login' ? 'Signing in…' : 'Creating account…';
+  } else {
+    btn.textContent = type === 'login' ? 'Sign In →' : 'Create Account →';
+  }
+}
+
+/* ════════════════════════════════════════
+   AUTH — LOGIN
+════════════════════════════════════════ */
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-password').value;
+  let valid = true;
+  showAuthErr('l-err-email', !email); if (!email) valid = false;
+  showAuthErr('l-err-pass',  !pass);  if (!pass)  valid = false;
+  if (!valid) return;
+  showAuthErr('l-err-creds', false);
+  setAuthLoading('login', true);
+  const result = await api.login({ email, password: pass });
+  setAuthLoading('login', false);
+  if (result.ok) {
+    const { token, user } = result.data;
+    localStorage.setItem('bzr_token', token);
+    currentUser = user;
+    const cartRes = await api.getCart();
+    if (cartRes.ok && cartRes.data.length) { cart = cartRes.data; updateCartBadge(); }
+    closeAuth(); updateAuthUI();
+    showToast(`Welcome back, ${user.name.split(' ')[0]}! 👋`);
+  } else {
+    if (!apiOnline) {
+      const localUsers = JSON.parse(localStorage.getItem('bzr_local_users') || '[]');
+      const u = localUsers.find(u => u.email === email && u.password === pass);
+      if (u) { currentUser = u; closeAuth(); updateAuthUI(); showToast(`Welcome back, ${u.name.split(' ')[0]}! 👋 (offline)`); return; }
+    }
+    showAuthErr('l-err-creds', true);
+  }
+}
+
+/* ════════════════════════════════════════
+   AUTH — REGISTER
+════════════════════════════════════════ */
+async function doRegister() {
+  const name    = document.getElementById('r-name').value.trim();
+  const email   = document.getElementById('r-email').value.trim();
+  const pass    = document.getElementById('r-password').value;
+  const confirm = document.getElementById('r-confirm').value;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  let valid = true;
+  showAuthErr('r-err-name',    !name);            if (!name)         valid = false;
+  showAuthErr('r-err-email',   !emailOk);          if (!emailOk)      valid = false;
+  showAuthErr('r-err-pass',    pass.length < 6);   if (pass.length<6) valid = false;
+  showAuthErr('r-err-confirm', pass !== confirm);  if (pass!==confirm) valid = false;
+  if (!valid) return;
+  setAuthLoading('register', true);
+  const result = await api.register({ name, email, password: pass });
+  setAuthLoading('register', false);
+  if (result.ok) {
+    localStorage.setItem('bzr_token', result.data.token);
+    currentUser = result.data.user;
+    closeAuth(); updateAuthUI();
+    showToast(`Account created! Welcome, ${name.split(' ')[0]}! 🎉`);
+  } else {
+    if (!apiOnline) {
+      const localUsers = JSON.parse(localStorage.getItem('bzr_local_users') || '[]');
+      if (localUsers.find(u => u.email === email)) { document.getElementById('r-err-email').textContent = 'Email already registered.'; showAuthErr('r-err-email', true); return; }
+      const u = { name, email, password: pass, since: new Date().toLocaleDateString('en-IN') };
+      localUsers.push(u); localStorage.setItem('bzr_local_users', JSON.stringify(localUsers));
+      currentUser = u; closeAuth(); updateAuthUI(); showToast(`Welcome, ${name.split(' ')[0]}! 🎉 (offline)`);
+      return;
+    }
+    const errMsg = result.error || '';
+    if (errMsg.toLowerCase().includes('email')) { document.getElementById('r-err-email').textContent = 'Email already registered.'; showAuthErr('r-err-email', true); }
+    else showToast('Registration failed. Try again.');
+  }
+}
+
+/* ════════════════════════════════════════
+   AUTH — LOGOUT
+════════════════════════════════════════ */
+function doLogout() {
+  localStorage.removeItem('bzr_token');
+  currentUser = null; cart = []; orders = [];
+  updateCartBadge(); updateAuthUI(); goPage('home');
+  showToast('Signed out. See you soon! 👋');
+}
+
+function updateAuthUI() {
+  const btn  = document.getElementById('nav-auth-btn');
+  const dbtn = document.getElementById('drawer-auth-btn');
+  if (currentUser) {
+    const first = currentUser.name.split(' ')[0];
+    btn.textContent = `👤 ${first}`; btn.onclick = () => goPage('profile');
+    dbtn.textContent = `👤 ${first} · Profile`; dbtn.onclick = () => { goPage('profile'); closeDrawer(); };
+  } else {
+    btn.textContent = 'Login'; btn.onclick = openAuth;
+    dbtn.textContent = 'Login / Register'; dbtn.onclick = () => { openAuth(); closeDrawer(); };
+  }
+}
+
+async function tryAutoLogin() {
+  const token = localStorage.getItem('bzr_token');
+  if (!token) return;
+  const result = await api.getProfile();
+  if (result.ok) {
+    currentUser = result.data; updateAuthUI();
+    const cartRes = await api.getCart();
+    if (cartRes.ok && cartRes.data.length) { cart = cartRes.data; updateCartBadge(); }
+  } else { localStorage.removeItem('bzr_token'); }
+}
+
+/* ════════════════════════════════════════
+   PRODUCTS — fetched from API with pagination
+════════════════════════════════════════ */
+function setFilter(f, el) {
+  activeFilter = f; currentPage = 1;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  fetchAndRenderProducts();
+}
+
+function onSearchInput() {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => { currentPage = 1; fetchAndRenderProducts(); }, 350);
+}
+
+function changePage(delta) {
+  const newPage = currentPage + delta;
+  if (newPage < 1 || newPage > totalPages) return;
+  currentPage = newPage;
+  fetchAndRenderProducts();
+  document.querySelector('.products-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function fetchAndRenderProducts() {
+  const grid = document.getElementById('products-grid');
+  // Show skeletons
+  grid.innerHTML = Array(PAGE_LIMIT).fill(0).map(() => `
+    <div class="product-card">
+      <div class="product-img"><div class="img-skeleton" style="position:absolute;inset:0"></div></div>
+      <div class="product-info">
+        <div class="skeleton" style="height:10px;width:60px;margin-bottom:8px">&nbsp;</div>
+        <div class="skeleton" style="height:16px;width:80%;margin-bottom:8px">&nbsp;</div>
+        <div class="skeleton" style="height:10px;width:100%;margin-bottom:4px">&nbsp;</div>
+        <div class="skeleton" style="height:10px;width:70%;margin-bottom:14px">&nbsp;</div>
+        <div style="display:flex;justify-content:space-between">
+          <div class="skeleton" style="height:20px;width:50px">&nbsp;</div>
+          <div class="skeleton" style="height:28px;width:60px;border-radius:8px">&nbsp;</div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const search = document.getElementById('search-input')?.value.trim() || '';
+  let qs = `?page=${currentPage}&limit=${PAGE_LIMIT}`;
+  if (activeFilter !== 'all') qs += `&cat=${activeFilter}`;
+  if (search) qs += `&search=${encodeURIComponent(search)}`;
+
+  const res = await apiFetch(`/products${qs}`);
+
+  let products, pagination;
+  if (res.ok) {
+    products   = res.data.products;
+    pagination = res.data.pagination;
+  } else {
+    // Offline fallback — filter locally
+    let filtered = FALLBACK_PRODUCTS;
+    if (activeFilter !== 'all') filtered = filtered.filter(p => p.cat === activeFilter);
+    if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
+    const total = filtered.length;
+    const start = (currentPage - 1) * PAGE_LIMIT;
+    products   = filtered.slice(start, start + PAGE_LIMIT);
+    const tp   = Math.ceil(total / PAGE_LIMIT) || 1;
+    pagination = { page: currentPage, totalPages: tp, total, hasNext: currentPage < tp, hasPrev: currentPage > 1 };
+  }
+
+  totalPages = pagination.totalPages || 1;
+  renderProductGrid(products);
+  updatePagination(pagination);
+}
+
+function renderProductGrid(products) {
+  const grid = document.getElementById('products-grid');
+  if (!products.length) {
+    grid.innerHTML = '<div class="no-results">🔍 No products found.</div>';
+    return;
+  }
+  grid.innerHTML = products.map(p => {
+    const imgUrl = productImageUrl(p);
+    const imgHtml = imgUrl
+      ? `<img src="${imgUrl}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+      : '';
+    const fallback = `<span class="emoji-fallback" style="${imgUrl ? 'display:none' : ''}">${p.emoji || '📦'}</span>`;
+    return `
+      <div class="product-card">
+        <div class="product-img">${imgHtml}${fallback}</div>
+        <div class="product-info">
+          <div class="product-cat">${p.cat}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-desc">${p.desc || ''}</div>
+          <div class="product-footer">
+            <div class="product-price">₹${(p.price || 0).toLocaleString('en-IN')}</div>
+            <button class="add-btn" onclick="addToCart(${JSON.stringify(p).replace(/"/g,'&quot;')})">+ Add</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function updatePagination(pagination) {
+  const wrap = document.getElementById('pagination');
+  if (pagination.totalPages <= 1) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'flex';
+  document.getElementById('prev-btn').disabled = !pagination.hasPrev;
+  document.getElementById('next-btn').disabled = !pagination.hasNext;
+  document.getElementById('pagination-info').textContent = `Page ${pagination.page} of ${pagination.totalPages}`;
+}
+
+/* ════════════════════════════════════════
+   CART
+════════════════════════════════════════ */
+async function addToCart(product) {
+  // product can be a full object (from API) or minimal object
+  const ex = cart.find(x => x.productId === product.id);
+  if (ex) { ex.qty++; } else {
+    cart.push({ productId: product.id, name: product.name, emoji: product.emoji || '📦', price: product.price, qty: 1, imageName: product.imageName || null });
+  }
+  updateCartBadge();
+  showToast(`${product.emoji || '📦'} ${product.name} added to cart!`);
+  if (currentUser && apiOnline) await api.syncCart(cart);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(x => x.productId !== id);
+  updateCartBadge(); renderCart();
+  if (currentUser && apiOnline) api.syncCart(cart);
+}
+
+async function changeQty(id, delta) {
+  const item = cart.find(x => x.productId === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) { removeFromCart(id); return; }
+  updateCartBadge(); renderCart();
+  if (currentUser && apiOnline) await api.syncCart(cart);
+}
+
+function updateCartBadge() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  const el = document.getElementById('cart-count');
+  el.textContent = total; el.style.display = total ? 'flex' : 'none';
+}
+function cartSubtotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
+function cartDelivery()  { return cartSubtotal() >= 999 ? 0 : 99; }
+function cartTotal()     { return cartSubtotal() + cartDelivery(); }
+
+function renderCart() {
+  const body = document.getElementById('cart-body');
+  if (!cart.length) {
+    body.innerHTML = `<div class="cart-empty"><div class="emoji">🛒</div><p>Your cart is empty.</p><br><br><button class="btn-primary" onclick="goPage('products')">Browse Products</button></div>`;
+    return;
+  }
+  const items = cart.map(i => {
+    const imgUrl = i.imageName ? `${API_BASE}/products/image/${i.imageName}` : null;
+    const iconHtml = imgUrl
+      ? `<div class="cart-item-icon"><img src="${imgUrl}" alt="${i.name}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:1.8rem\\'>${i.emoji || '📦'}</span>'"></div>`
+      : `<div class="cart-item-icon"><span style="font-size:1.8rem">${i.emoji || '📦'}</span></div>`;
+    return `
+      <div class="cart-item">
+        ${iconHtml}
+        <div class="cart-item-info">
+          <div class="cart-item-name">${i.name}</div>
+          <div class="cart-item-price">₹${i.price.toLocaleString('en-IN')} each</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${i.productId}, -1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i.productId}, 1)">+</button>
+        </div>
+        <div class="cart-item-total">₹${(i.price * i.qty).toLocaleString('en-IN')}</div>
+        <button class="remove-btn" onclick="removeFromCart(${i.productId})">Remove</button>
+      </div>`;
+  }).join('');
+  const summary = `
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span class="amount">₹${cartSubtotal().toLocaleString('en-IN')}</span></div>
+      <div class="summary-row"><span>Delivery</span><span class="amount">${cartDelivery() === 0 ? '<span style="color:#4cda80">FREE</span>' : '₹' + cartDelivery()}</span></div>
+      <div class="summary-row total"><span>Total</span><span class="amount">₹${cartTotal().toLocaleString('en-IN')}</span></div>
+      <br>
+      <button class="btn-primary" style="width:100%;padding:13px;font-size:.92rem" onclick="goPage('order')">Proceed to Checkout →</button>
+    </div>`;
+  body.innerHTML = items + summary;
+}
+
+/* ════════════════════════════════════════
+   ORDER
+════════════════════════════════════════ */
+function renderOrderSummary() {
+  const el = document.getElementById('order-mini-summary');
+  const items = cart.map(i => `<div class="mini-item"><span>${i.emoji || '📦'} ${i.name} × ${i.qty}</span><span>₹${(i.price * i.qty).toLocaleString('en-IN')}</span></div>`).join('');
+  el.innerHTML = `<h3>Order Summary</h3>${items}<div class="mini-total"><span>Total</span><span>₹${cartTotal().toLocaleString('en-IN')}</span></div>`;
+  if (currentUser) { document.getElementById('o-name').value = currentUser.name || ''; document.getElementById('o-email').value = currentUser.email || ''; }
+}
+
+function showErr(id, show) { document.getElementById(id).style.display = show ? 'block' : 'none'; }
+
+async function placeOrder() {
+  const name  = document.getElementById('o-name').value.trim();
+  const phone = document.getElementById('o-phone').value.trim();
+  const email = document.getElementById('o-email').value.trim();
+  const addr1 = document.getElementById('o-addr1').value.trim();
+  const city  = document.getElementById('o-city').value.trim();
+  const state = document.getElementById('o-state').value;
+  const pin   = document.getElementById('o-pin').value.trim();
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  let valid = true;
+  showErr('err-name',  !name);                         if (!name)    valid = false;
+  showErr('err-phone', !/^\d{10}$/.test(phone));       if (!/^\d{10}$/.test(phone)) valid = false;
+  showErr('err-email', !emailOk);                      if (!emailOk) valid = false;
+  showErr('err-addr1', !addr1);                        if (!addr1)   valid = false;
+  showErr('err-city',  !city);                         if (!city)    valid = false;
+  showErr('err-state', !state);                        if (!state)   valid = false;
+  showErr('err-pin',   !/^\d{6}$/.test(pin));          if (!/^\d{6}$/.test(pin)) valid = false;
+  if (!valid) return;
+  const addr2 = document.getElementById('o-addr2').value.trim();
+  const payment = document.getElementById('o-payment').value;
+  const address = [addr1, addr2, city, state, pin].filter(Boolean).join(', ');
+  const btn = document.getElementById('place-order-btn');
+  btn.textContent = 'Placing Order…'; btn.disabled = true;
+  if (apiOnline && currentUser) {
+    const result = await api.placeOrder({ items: cart, total: cartTotal(), address, name, phone, payment });
+    btn.textContent = 'Place Order →'; btn.disabled = false;
+    if (result.ok) {
+      orders.unshift(result.data); api.saveAddress(address);
+      cart = []; updateCartBadge();
+      document.getElementById('success-oid').textContent = result.data.orderId;
+      goPage('success'); return;
+    } else { showToast('Failed to place order. Please try again.'); return; }
+  }
+  const orderId = 'BZR' + Date.now().toString().slice(-6);
+  orders.unshift({ orderId, items: [...cart], total: cartTotal(), address, name, phone, payment, date: new Date().toLocaleDateString('en-IN'), status: 'Pending' });
+  cart = []; updateCartBadge();
+  btn.textContent = 'Place Order →'; btn.disabled = false;
+  document.getElementById('success-oid').textContent = orderId;
+  goPage('success');
+}
+
+/* ════════════════════════════════════════
+   PROFILE
+════════════════════════════════════════ */
+function statusBadge(status) {
+  const map = { Pending:'badge-pending', Processing:'badge-processing', Shipped:'badge-shipped', Delivered:'badge-delivered' };
+  return `<span class="${map[status] || 'badge-processing'}">${status}</span>`;
+}
+
+function trackingTimeline(status) {
+  const steps = ['Pending','Processing','Shipped','Delivered'], icons = ['🕐','⚙️','🚚','✅'];
+  const curIdx = steps.indexOf(status);
+  let html = '<div class="track-timeline">';
+  steps.forEach((s, i) => {
+    const cls = i < curIdx ? 'done' : i === curIdx ? 'active' : '';
+    html += `<div class="track-step ${cls}"><div class="track-step-dot">${icons[i]}</div><div class="track-step-label">${s}</div></div>`;
+    if (i < steps.length - 1) html += `<div class="track-connector ${i < curIdx ? 'done' : ''}"></div>`;
+  });
+  return html + '</div>';
+}
+
+async function renderProfile() {
+  if (!currentUser) return;
+  document.getElementById('profile-display-name').innerHTML  = '<span class="skeleton" style="width:140px;height:18px;display:inline-block">&nbsp;</span>';
+  document.getElementById('profile-display-email').innerHTML = '<span class="skeleton" style="width:180px;height:13px;display:inline-block">&nbsp;</span>';
+  document.getElementById('profile-orders').innerHTML        = '<div class="skeleton" style="height:48px;margin-bottom:8px"></div><div class="skeleton" style="height:48px"></div>';
+  let user = currentUser, userOrders = orders;
+  if (apiOnline) {
+    const [profileRes, ordersRes] = await Promise.all([api.getProfile(), api.getOrders()]);
+    if (profileRes.ok) user = profileRes.data;
+    if (ordersRes.ok)  { userOrders = ordersRes.data; orders = userOrders; }
+  }
+  const initials = user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('profile-avatar').textContent        = initials;
+  document.getElementById('profile-display-name').textContent  = user.name;
+  document.getElementById('profile-display-email').textContent = user.email;
+  document.getElementById('profile-email-row').textContent     = user.email;
+  document.getElementById('profile-since').textContent         = user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : (user.since || '—');
+  document.getElementById('profile-order-count').textContent   = userOrders.length;
+  const histEl = document.getElementById('profile-orders');
+  histEl.innerHTML = userOrders.length
+    ? userOrders.map(o => `
+        <div class="order-history-item">
+          <div style="flex:1;min-width:0">
+            <div class="ord-id">#${o.orderId}</div>
+            <div class="ord-meta">${(o.items||[]).length} item(s) · ₹${(o.total||0).toLocaleString('en-IN')} · ${o.date || (o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-IN') : '—')}</div>
+            ${trackingTimeline(o.status || 'Pending')}
+          </div>
+          <div style="flex-shrink:0">${statusBadge(o.status || 'Pending')}</div>
+        </div>`).join('')
+    : `<div style="color:var(--muted);font-size:.86rem">No orders yet. <button onclick="goPage('products')" style="background:none;border:none;color:var(--accent);cursor:pointer;font-family:inherit;font-size:.86rem;text-decoration:underline">Shop now!</button></div>`;
+  document.getElementById('profile-address').textContent = user.address || (userOrders[0] ? userOrders[0].address : 'No address saved yet.');
+}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+// Initially render skeleton on products page first visit
+fetchAndRenderProducts();
+tryAutoLogin();
+</script>
+</body>
+</html>
